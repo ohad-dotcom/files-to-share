@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>reichard → lizo data model mapping</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fafaf7;
+    --bg-elev: #ffffff;
+    --bg-soft: #f4f3ee;
+    --ink: #1a1a1a;
+    --ink-soft: #4a4a4a;
+    --ink-muted: #8a8a85;
+    --line: #e6e4dc;
+    --line-strong: #d0cec5;
+    --accent: #2d4a3e;
+    --accent-soft: #e8efe9;
+    --amber: #b8761a;
+    --amber-soft: #f7ecd9;
+    --coral: #c44a30;
+    --coral-soft: #fae8e2;
+    --teal: #0f6e56;
+    --teal-soft: #e1f5ee;
+    --purple: #534ab7;
+    --purple-soft: #eeedfe;
+    --blue: #185fa5;
+    --blue-soft: #e6f1fb;
+    --radius: 6px;
+    --radius-lg: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container { max-width: 1100px; margin: 0 auto; padding: 64px 48px 96px; }
+  header { border-bottom: 1px solid var(--line); padding-bottom: 40px; margin-bottom: 56px; }
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-muted);
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 52px;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin: 0 0 20px;
+  }
+  .subtitle { font-size: 17px; color: var(--ink-soft); max-width: 720px; margin: 0; }
+  .meta {
+    display: flex;
+    gap: 32px;
+    margin-top: 32px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-muted);
+    flex-wrap: wrap;
+  }
+  .meta span strong { color: var(--ink); font-weight: 500; }
+  .version-pill {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    background: var(--teal-soft);
+    color: var(--teal);
+    padding: 4px 10px;
+    border-radius: 12px;
+    margin-left: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 28px;
+    letter-spacing: -0.01em;
+    margin: 64px 0 8px;
+  }
+  h2:first-of-type { margin-top: 0; }
+  .section-desc { color: var(--ink-soft); margin: 0 0 28px; max-width: 720px; }
+  .changelog {
+    background: var(--teal-soft);
+    border-left: 3px solid var(--teal);
+    padding: 20px 24px;
+    border-radius: var(--radius);
+    margin-bottom: 40px;
+  }
+  .changelog h3 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--teal);
+    margin: 0 0 12px;
+    font-weight: 500;
+  }
+  .changelog ul { margin: 0; padding-left: 20px; color: var(--ink); font-size: 14px; line-height: 1.7; }
+  .changelog li { margin-bottom: 6px; }
+  .changelog code {
+    font-family: 'JetBrains Mono', monospace;
+    background: rgba(255,255,255,0.6);
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 12px;
+  }
+  .toolbar {
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 16px 20px;
+    margin-bottom: 32px;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .search-wrap { flex: 1; min-width: 220px; position: relative; }
+  .search {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 9px 14px 9px 36px;
+    font-family: inherit;
+    font-size: 14px;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .search:focus { outline: none; border-color: var(--accent); }
+  .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink-muted);
+    pointer-events: none;
+  }
+  .btn {
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink-soft);
+    border-radius: var(--radius);
+    padding: 8px 14px;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn:hover { border-color: var(--ink-soft); color: var(--ink); }
+  .scope-block {
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    margin-bottom: 24px;
+  }
+  .scope-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    margin: 0 0 16px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .scope-title .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+  .scope-org .dot { background: var(--purple); }
+  .scope-shared .dot { background: var(--blue); }
+  .table-card {
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .table-card.hidden { display: none; }
+  .table-header {
+    padding: 22px 28px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    user-select: none;
+  }
+  .table-header:hover { background: var(--bg-soft); }
+  .table-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 4px 9px;
+    border-radius: 4px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .tag-core { background: var(--accent-soft); color: var(--accent); }
+  .tag-assumptions { background: var(--amber-soft); color: var(--amber); }
+  .tag-structured { background: var(--coral-soft); color: var(--coral); }
+  .tag-shared { background: var(--blue-soft); color: var(--blue); }
+  .tag-join { background: var(--purple-soft); color: var(--purple); }
+  .table-title-block { flex: 1; min-width: 0; }
+  .table-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    font-weight: 500;
+    margin: 0 0 4px;
+  }
+  .table-summary { color: var(--ink-soft); font-size: 14px; margin: 0; }
+  .table-meta {
+    display: flex;
+    gap: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+  .chevron { color: var(--ink-muted); transition: transform 0.2s; flex-shrink: 0; }
+  .table-card.open .chevron { transform: rotate(90deg); }
+  .table-body { display: none; border-top: 1px solid var(--line); padding: 28px; }
+  .table-card.open .table-body { display: block; }
+  .sources {
+    background: var(--bg-soft);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin-bottom: 24px;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .sources strong { color: var(--ink); font-weight: 500; }
+  .sources code {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--bg-elev);
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 12px;
+    color: var(--ink);
+  }
+  table.fields { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.fields th {
+    text-align: left;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 500;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  table.fields td { padding: 11px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.fields tr:last-child td { border-bottom: none; }
+  table.fields tr:hover td { background: var(--bg-soft); }
+  .field-name { font-family: 'JetBrains Mono', monospace; font-weight: 500; white-space: nowrap; }
+  .field-type { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-muted); white-space: nowrap; }
+  .field-source { font-size: 12px; color: var(--ink-soft); font-style: italic; }
+  .field-desc { color: var(--ink-soft); }
+  .pk-badge, .fk-badge, .uq-badge {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    margin-left: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 500;
+  }
+  .pk-badge { background: var(--purple-soft); color: var(--purple); }
+  .fk-badge { background: var(--teal-soft); color: var(--teal); }
+  .uq-badge { background: var(--amber-soft); color: var(--amber); }
+  .vocabulary {
+    background: var(--bg-soft);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    margin-top: 24px;
+  }
+  .vocabulary h4 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    margin: 0 0 14px;
+    font-weight: 500;
+  }
+  .cat-group { display: flex; gap: 12px; margin-bottom: 10px; font-size: 13px; line-height: 1.5; }
+  .cat-group:last-child { margin-bottom: 0; }
+  .cat-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 500;
+    color: var(--amber);
+    flex-shrink: 0;
+    min-width: 160px;
+  }
+  .cat-items { color: var(--ink-soft); }
+  .scope-banner {
+    background: var(--purple-soft);
+    border-left: 3px solid var(--purple);
+    padding: 18px 22px;
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+  }
+  .scope-banner strong { color: var(--purple); }
+  .scope-banner p { margin: 0; color: var(--ink); font-size: 14px; }
+  .scope-banner-shared {
+    background: var(--blue-soft);
+    border-left: 3px solid var(--blue);
+    padding: 18px 22px;
+    border-radius: var(--radius);
+    margin-bottom: 40px;
+  }
+  .scope-banner-shared strong { color: var(--blue); }
+  .scope-banner-shared p { margin: 0; color: var(--ink); font-size: 14px; }
+  footer {
+    margin-top: 80px;
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+    color: var(--ink-muted);
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  footer p { margin: 4px 0; }
+  .legend {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 32px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    flex-wrap: wrap;
+  }
+  .legend-item { display: flex; align-items: center; gap: 8px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+  @media (max-width: 720px) {
+    .container { padding: 32px 20px; }
+    h1 { font-size: 36px; }
+    .table-header { flex-wrap: wrap; }
+    .table-meta { width: 100%; margin-top: 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <div class="eyebrow">Data model proposal <span class="version-pill">v0.2</span></div>
+  <h1>reichard → lizo<br>data model mapping</h1>
+  <p class="subtitle">How every input in Reichard's 5-year agency underwriting model maps to lizo's database. Built from <code style="font-family: 'JetBrains Mono', monospace; font-size: 13px; background: var(--bg-soft); padding: 1px 6px; border-radius: 3px;">The_Henry_at_Fritz_Farm__4-15-26__5yr_Agency_Model.xlsb</code>.</p>
+  <div class="meta">
+    <span><strong>10</strong> org-scoped tables</span>
+    <span><strong>2</strong> lizo-shared comp tables</span>
+    <span><strong>2</strong> deal–comp join tables</span>
+    <span><strong>~320</strong> input fields covered</span>
+  </div>
+</header>
+
+<div class="changelog">
+  <h3>What changed in v0.2</h3>
+  <ul>
+    <li><strong>Comps split out as lizo-shared data.</strong> Rental and sales comps moved to <code>lizo_rental_comp</code> and <code>lizo_sales_comp</code> (org-agnostic). Deal-specific selection lives in <code>reichard_deal_rental_comp</code> and <code>reichard_deal_sales_comp</code> join tables.</li>
+    <li><strong>Rental comp grain corrected to per-unit-type.</strong> One row per unit layout observation (e.g. "One Bedroom at 805 sf at $1,899"), not one row per property. Matches how Yardi/CoStar publishes the data and how Reichard's Raw Rental Comps tab actually stores it.</li>
+    <li><strong>Greenstreet / Yardi / Costar added back as audit snapshot.</strong> New <code>reichard_market_snapshot</code> table preserves what Reichard saw at underwriting — without claiming it's lizo's current view. Lets us show "their assumption vs. our forecast" later.</li>
+    <li><strong>Mortgage scope clarified.</strong> Inputs (tranche terms + rate schedule) stored. Computed monthly P&amp;I schedule deferred — only ingest if Reichard needs to display Reichard's exact numbers in lizo.</li>
+  </ul>
+</div>
+
+<h2>Two scopes</h2>
+<p class="section-desc">Tables now live in one of two scopes. Most stay org-scoped to Reichard. Comps are shared across all of lizo.</p>
+
+<div class="scope-block">
+  <h3 class="scope-title scope-org"><span class="dot"></span>Organization-scoped (per Reichard)</h3>
+  <p style="margin: 0 0 16px; color: var(--ink-soft); font-size: 14px;">Every table partitioned by <code style="font-family: 'JetBrains Mono', monospace; font-size: 12px; background: var(--bg-soft); padding: 1px 6px; border-radius: 3px;">org_id</code>. Reichard's deals, their assumptions, their curated comp selections — invisible to other orgs.</p>
+</div>
+
+<div class="scope-block">
+  <h3 class="scope-title scope-shared"><span class="dot"></span>Lizo-shared (org-agnostic)</h3>
+  <p style="margin: 0; color: var(--ink-soft); font-size: 14px;">Comp observations — real market data points (rent at a comp's 1BR layout, recent sale of a comp property). Same data benefits every org. Tagged with <code style="font-family: 'JetBrains Mono', monospace; font-size: 12px; background: var(--bg-soft); padding: 1px 6px; border-radius: 3px;">source</code> so we know if it came from CoStar, Yardi, or a user. Policy on user-contributed comps (share or keep private) can be decided later — the schema doesn't take a position.</p>
+</div>
+
+<h2>The tables</h2>
+<p class="section-desc">Click any card to expand. Use search to find specific fields.</p>
+
+<div class="toolbar">
+  <div class="search-wrap">
+    <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" class="search" id="search" placeholder="Search fields, tables, or Excel tabs…">
+  </div>
+  <button class="btn" id="expand-all">Expand all</button>
+  <button class="btn" id="collapse-all">Collapse all</button>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><span class="legend-dot" style="background: var(--accent-soft); border: 1px solid var(--accent);"></span>Core entity</div>
+  <div class="legend-item"><span class="legend-dot" style="background: var(--amber-soft); border: 1px solid var(--amber);"></span>Assumption bucket</div>
+  <div class="legend-item"><span class="legend-dot" style="background: var(--coral-soft); border: 1px solid var(--coral);"></span>Structured sub-table</div>
+  <div class="legend-item"><span class="legend-dot" style="background: var(--blue-soft); border: 1px solid var(--blue);"></span>Lizo-shared</div>
+  <div class="legend-item"><span class="legend-dot" style="background: var(--purple-soft); border: 1px solid var(--purple);"></span>Join table</div>
+</div>
+
+<!-- ========== 1. reichard_property ========== -->
+<div class="table-card" data-table="reichard_property">
+  <div class="table-header" onclick="toggleCard(this)">
+    <span class="table-tag tag-core">Core</span>
+    <div class="table-title-block">
+      <div class="table-name">reichard_property</div>
+      <p class="table-summary">The physical asset. Decoupled from any specific deal. Joins to lizo's market layer via ZIP and MSA.</p>
+    </div>
+    <div class="table-meta"><span>~35 fields</span></div>
+    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+  </div>
+  <div class="table-body">
+    <div class="sources">
+      <strong>Excel sources:</strong> <code>Inputs - Property Desc</code>, <code>Inputs - Construction Desc</code>, partial from <code>Inputs - Demographics</code> (scores)
+    </div>
+    <table class="fields">
+      <thead><tr><th>Field</th><th>Type</th><th>Excel source</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td class="field-name">property_id<span class="pk-badge">PK</span></td><td class="field-type">uuid</td><td class="field-source">—</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">org_id<span class="fk-badge">FK</span></td><td class="field-type">uuid</td><td class="field-source">—</td><td class="field-desc">Tenancy boundary</td></tr>
+        <tr><td class="field-name">property_name</td><td class="field-type">text</td><td class="field-source">Property Name</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">address</td><td class="field-type">text</td><td class="field-source">Property Address</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">submarket</td><td class="field-type">text</td><td class="field-source">Submarket</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">zip_code</td><td class="field-type">text</td><td class="field-source">derived</td><td class="field-desc">Join key to lizo data</td></tr>
+        <tr><td class="field-name">msa</td><td class="field-type">text</td><td class="field-source">derived</td><td class="field-desc">Join key to lizo data</td></tr>
+        <tr><td class="field-name">latitude</td><td class="field-type">numeric</td><td class="field-source">Latitude</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">longitude</td><td class="field-type">numeric</td><td class="field-source">Longitude</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">year_built</td><td class="field-type">integer</td><td class="field-source">Year Built</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">asset_class</td><td class="field-type">text</td><td class="field-source">Asset Class</td><td class="field-desc">e.g. A-, B+</td></tr>
+        <tr><td class="field-name">location_class</td><td class="field-type">text</td><td class="field-source">Location Class</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">asset_type</td><td class="field-type">text</td><td class="field-source">Asset Type</td><td class="field-desc">Garden/Mid-Rise/Tower</td></tr>
+        <tr><td class="field-name">num_units</td><td class="field-type">integer</td><td class="field-source"># of Units</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">net_rentable_sf</td><td class="field-type">integer</td><td class="field-source">Net Rentable SF</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">num_buildings_residential</td><td class="field-type">integer</td><td class="field-source"># Residential Buildings</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">num_buildings_total</td><td class="field-type">integer</td><td class="field-source">Total # of Buildings</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">num_stories</td><td class="field-type">integer</td><td class="field-source"># of Stories</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">num_parking_spaces</td><td class="field-type">integer</td><td class="field-source"># of Parking Spaces</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">parking_type</td><td class="field-type">text</td><td class="field-source">Parking Type</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">parking_ratio</td><td class="field-type">numeric</td><td class="field-source">Parking Ratio</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">land_acres</td><td class="field-type">numeric</td><td class="field-source">Land (Acres)</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">density_units_per_acre</td><td class="field-type">numeric</td><td class="field-source">Density</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">community_amenities</td><td class="field-type">text</td><td class="field-source">Community Amenities</td><td class="field-desc">Free-text</td></tr>
+        <tr><td class="field-name">interior_amenities</td><td class="field-type">text</td><td class="field-source">Interior Amenities</td><td class="field-desc">Free-text</td></tr>
+        <tr><td class="field-name">laundry_type</td><td class="field-type">text</td><td class="field-source">Laundry Type</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">construction_style</td><td class="field-type">text</td><td class="field-source">Construction Style</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">hvac_type</td><td class="field-type">text</td><td class="field-source">HVAC</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">hot_water_type</td><td class="field-type">text</td><td class="field-source">Hot Water</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">roof_type</td><td class="field-type">text</td><td class="field-source">Roof Type</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">roof_age</td><td class="field-type">integer</td><td class="field-source">Roof Age</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">walk_score</td><td class="field-type">integer</td><td class="field-source">Walk Score</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">transit_score</td><td class="field-type">integer</td><td class="field-source">Transit Score</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">bike_score</td><td class="field-type">integer</td><td class="field-source">Bike Score</td><td class="field-desc"></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ========== 2. reichard_deal ========== -->
+<div class="table-card" data-table="reichard_deal">
+  <div class="table-header" onclick="toggleCard(this)">
+    <span class="table-tag tag-core">Core</span>
+    <div class="table-title-block">
+      <div class="table-name">reichard_deal</div>
+      <p class="table-summary">The analysis itself. One property can have many deals (re-underwrites, scenarios).</p>
+    </div>
+    <div class="table-meta"><span>~30 fields</span></div>
+    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+  </div>
+  <div class="table-body">
+    <div class="sources">
+      <strong>Excel sources:</strong> <code>Cover Sheet</code>, <code>Inputs - Dates &amp; Approvals</code>, <code>Inputs - Trans Summ, Str, Risks</code>
+    </div>
+    <table class="fields">
+      <thead><tr><th>Field</th><th>Type</th><th>Excel source</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td class="field-name">deal_id<span class="pk-badge">PK</span></td><td class="field-type">uuid</td><td class="field-source">—</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">org_id<span class="fk-badge">FK</span></td><td class="field-type">uuid</td><td class="field-source">—</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">property_id<span class="fk-badge">FK</span></td><td class="field-type">uuid</td><td class="field-source">—</td><td class="field-desc">→ reichard_property</td></tr>
+        <tr><td class="field-name">parent_deal_id<span class="fk-badge">FK</span></td><td class="field-type">uuid</td><td class="field-source">—</td><td class="field-desc">Previous version if re-underwritten</td></tr>
+        <tr><td class="field-name">version</td><td class="field-type">integer</td><td class="field-source">—</td><td class="field-desc">Append-only, never overwrite</td></tr>
+        <tr><td class="field-name">deal_name</td><td class="field-type">text</td><td class="field-source">Cover Sheet</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">analysis_date</td><td class="field-type">date</td><td class="field-source">Date of Analysis</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">anticipated_closing_date</td><td class="field-type">date</td><td class="field-source">Anticipated Closing Date</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">hold_period_years</td><td class="field-type">numeric</td><td class="field-source">Deal Hold Period</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">status</td><td class="field-type">enum</td><td class="field-source">derived</td><td class="field-desc">draft / initial-review / LOI / IC / final / closed / dead</td></tr>
+        <tr><td class="field-name">sourcing_notes</td><td class="field-type">text</td><td class="field-source">Sourced By Who &amp; How</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">seller</td><td class="field-type">text</td><td class="field-source">Seller</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">reason_for_sale</td><td class="field-type">text</td><td class="field-source">Reason for Sale</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">last_sale_price</td><td class="field-type">numeric</td><td class="field-source">Last Sale Price</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">last_sale_date</td><td class="field-type">date</td><td class="field-source">Last Sale Date</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">broker</td><td class="field-type">text</td><td class="field-source">Broker</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">existing_property_mgmt</td><td class="field-type">text</td><td class="field-source">Existing Property Mgmt</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">expected_property_mgmt</td><td class="field-type">text</td><td class="field-source">Expected New Property Mgmt</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">expected_lender</td><td class="field-type">text</td><td class="field-source">Expected New Lender</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">loi_due_date</td><td class="field-type">date</td><td class="field-source">LOI Due Date</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">bf_due_date</td><td class="field-type">date</td><td class="field-source">B&amp;F Due Date</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">investment_story</td><td class="field-type">text</td><td class="field-source">Investment Story</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">location_highlights</td><td class="field-type">text</td><td class="field-source">Location Highlights</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">business_plan</td><td class="field-type">text</td><td class="field-source">Business Plan</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">strengths</td><td class="field-type">text</td><td class="field-source">Transaction Strengths</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">risks</td><td class="field-type">text</td><td class="field-source">Transaction Risks</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">initial_risk_reviewer</td><td class="field-type">text</td><td class="field-source">Initial Risk Review</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">initial_risk_date</td><td class="field-type">date</td><td class="field-source">—</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">loi_approval_name</td><td class="field-type">text</td><td class="field-source">LOI Approval</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">loi_approval_date</td><td class="field-type">date</td><td class="field-source">—</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">ic_approval_name</td><td class="field-type">text</td><td class="field-source">IC / B&amp;F Approval</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">ic_approval_date</td><td class="field-type">date</td><td class="field-source">—</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">final_approval_name</td><td class="field-type">text</td><td class="field-source">Final Approval</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">final_approval_date</td><td class="field-type">date</td><td class="field-source">—</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">created_by_user_id<span class="fk-badge">FK</span></td><td class="field-type">uuid</td><td class="field-source">—</td><td class="field-desc">Audit, not tenancy</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ========== 3. reichard_assumption ========== -->
+<div class="table-card" data-table="reichard_assumption">
+  <div class="table-header" onclick="toggleCard(this)">
+    <span class="table-tag tag-assumptions">Assumptions</span>
+    <div class="table-title-block">
+      <div class="table-name">reichard_assumption</div>
+      <p class="table-summary">Long-format key-value bucket. Every simple input across acquisition, growth, expense, capex settings goes here.</p>
+    </div>
+    <div class="table-meta"><span>~200 unique keys</span></div>
+    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+  </div>
+  <div class="table-body">
+    <div class="sources">
+      <strong>Excel sources:</strong> <code>Inputs - Acq &amp; Disp</code>, <code>Inputs - Revenue Income Growth</code>, <code>Inputs - Expenses</code>, <code>Market Rent Growth Tab</code>, <code>Inputs - Property Tax</code> (settings), <code>Inputs - CapEx General</code> (settings), <code>Inputs - Payroll</code> (settings)
+    </div>
+    <table class="fields">
+      <thead><tr><th>Field</th><th>Type</th><th>Excel source</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td class="field-name">assumption_id<span class="pk-badge">PK</span></td><td class="field-type">uuid</td><td class="field-source">—</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">deal_id<span class="fk-badge">FK</span></td><td class="field-type">uuid</td><td class="field-source">—</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">category</td><td class="field-type">enum</td><td class="field-source">tab</td><td class="field-desc">acquisition / disposition / revenue_growth / expense / expense_inflation / property_tax_settings / capex_settings / misc_income / concessions / payroll_settings</td></tr>
+        <tr><td class="field-name">subcategory</td><td class="field-type">text</td><td class="field-source">row label</td><td class="field-desc">e.g. "contract_maintenance"</td></tr>
+        <tr><td class="field-name">field_key</td><td class="field-type">enum</td><td class="field-source">column type</td><td class="field-desc">value / override / source / per_unit / pct / growth_rate</td></tr>
+        <tr><td class="field-name">year</td><td class="field-type">integer (nullable)</td><td class="field-source">column header</td><td class="field-desc">Year 1-10, or null for one-time values</td></tr>
+        <tr><td class="field-name">value_num</td><td class="field-type">numeric (nullable)</td><td class="field-source">cell value</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">value_text</td><td class="field-type">text (nullable)</td><td class="field-source">cell value</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">source_tag</td><td class="field-type">text</td><td class="field-source">"Source" column</td><td class="field-desc">"ClikAI" / "Rent Roll" / "Manual" / "Assumption" / "T-12"</td></tr>
+      </tbody>
+    </table>
+    <div class="vocabulary">
+      <h4>The fixed vocabulary</h4>
+      <div class="cat-group">
+        <span class="cat-name">acquisition</span>
+        <span class="cat-items">seller_asking_price, offer_price, net_purchase_price, acquisition_fee_pct, lender_fee_pct, lender_broker_fee_pct, construction_contingency_pct, asset_mgmt_fee_pct, property_mgmt_fee_pct, replacement_reserve_per_unit, lender_legal, buyer_legal, title, prepaid_interest, prepaid_insurance, cap_swap_buydown, lender_due_diligence, sponsor_due_diligence, working_capital, capital_formation_costs, debt_source_amount, equity_source_amount</span>
+      </div>
+      <div class="cat-group">
+        <span class="cat-name">disposition</span>
+        <span class="cat-items">disposition_fee_pct, cost_of_sale_pct, exit_cap_goal, pct_replacement_reserve_returned, pct_working_capital_returned, sale_price_tax_corrected_flag</span>
+      </div>
+      <div class="cat-group">
+        <span class="cat-name">revenue_growth</span>
+        <span class="cat-items">rent_growth_year_N, misc_income_growth_year_N, water_sewer_reimb_growth, electric_reimb_growth, loss_to_lease_year_N, physical_vacancy_year_N, admin_down_employee_year_N, new_lease_concessions_year_N, bad_debt_year_N</span>
+      </div>
+      <div class="cat-group">
+        <span class="cat-name">expense</span>
+        <span class="cat-items">contract_maintenance, maintenance_supplies, painting, grounds, cleaning, advertising, administration, property_management, utilities_water_sewer, utilities_electricity, utilities_gas, pest_control, trash_removal, hoa_dues, cable_expense, property_insurance, miscellaneous (each as value + source + per_unit + override)</span>
+      </div>
+      <div class="cat-group">
+        <span class="cat-name">expense_inflation</span>
+        <span class="cat-items">{expense_name}_inflation_year_N — Y1-Y10. Plus default utility and other inflation</span>
+      </div>
+      <div class="cat-group">
+        <span class="cat-name">misc_income</span>
+        <span class="cat-items">For each misc income line: per_unit_value, t12_value, growth_basis</span>
+      </div>
+      <div class="cat-group">
+        <span class="cat-name">payroll_settings</span>
+        <span class="cat-items">payroll_inflation_year_N, manager_max_bonus_pct, manager_likely_bonus_pct, bonus_per_la, bonus_per_maint, renewal_pct</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 4. reichard_unit_mix ========== -->
+<div class="table-card" data-table="reichard_unit_mix">
+  <div class="table-header" onclick="toggleCard(this)">
+    <span class="table-tag tag-structured">Structured</span>
+    <div class="table-title-block">
+      <div class="table-name">reichard_unit_mix</div>
+      <p class="table-summary">One row per floor plan in the subject property. The rent roll abstraction.</p>
+    </div>
+    <div class="table-meta"><span>~25 fields</span><span>~30 rows/deal</span></div>
+    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+  </div>
+  <div class="table-body">
+    <div class="sources">
+      <strong>Excel source:</strong> <code>Inputs - Unit Info</code>
+    </div>
+    <table class="fields">
+      <thead><tr><th>Field</th><th>Type</th><th>Excel source</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td class="field-name">unit_mix_id<span class="pk-badge">PK</span></td><td class="field-type">uuid</td><td class="field-source">—</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">deal_id<span class="fk-badge">FK</span></td><td class="field-type">uuid</td><td class="field-source">—</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">floor_plan_code</td><td class="field-type">text</td><td class="field-source">Floor Plan</td><td class="field-desc">e.g. "thf_a05r"</td></tr>
+        <tr><td class="field-name">lease_type</td><td class="field-type">text</td><td class="field-source">Lease Type</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">renovated</td><td class="field-type">boolean</td><td class="field-source">Renovated</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">bed_count</td><td class="field-type">numeric</td><td class="field-source">Bed</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">bath_count</td><td class="field-type">numeric</td><td class="field-source">Bath</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">net_sf</td><td class="field-type">integer</td><td class="field-source">Net sf</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">num_units</td><td class="field-type">integer</td><td class="field-source"># Units</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">units_occupied</td><td class="field-type">integer</td><td class="field-source">Occupied</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">units_vacant</td><td class="field-type">integer</td><td class="field-source">Vacant</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">units_non_rev</td><td class="field-type">integer</td><td class="field-source">Non-Rev</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">market_rent</td><td class="field-type">numeric</td><td class="field-source">Market Rent</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">in_place_rent</td><td class="field-type">numeric</td><td class="field-source">In-Place Rent</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">pct_of_market_rent</td><td class="field-type">numeric</td><td class="field-source">% of Market Rent</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">recent_rent_2plus</td><td class="field-type">numeric</td><td class="field-source">Recent 2</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">recent_rent_90d</td><td class="field-type">numeric</td><td class="field-source">Last 90 Days</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">recent_rent_60d</td><td class="field-type">numeric</td><td class="field-source">Last 60 Days</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">recent_rent_30d</td><td class="field-type">numeric</td><td class="field-source">Last 30 Days</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">lease_count_2plus</td><td class="field-type">integer</td><td class="field-source"># Leases Recent 2</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">lease_count_90d</td><td class="field-type">integer</td><td class="field-source"># Leases 90d</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">lease_count_60d</td><td class="field-type">integer</td><td class="field-source"># Leases 60d</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">lease_count_30d</td><td class="field-type">integer</td><td class="field-source"># Leases 30d</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">loss_to_lease_pct</td><td class="field-type">numeric</td><td class="field-source">Loss to Lease %</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">fp_type</td><td class="field-type">text</td><td class="field-source">FP Type</td><td class="field-desc">"1x1", "2x2", "3x2"</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ========== 5. lizo_rental_comp (SHARED) ========== -->
+<div class="table-card" data-table="lizo_rental_comp">
+  <div class="table-header" onclick="toggleCard(this)">
+    <span class="table-tag tag-shared">Lizo-shared</span>
+    <div class="table-title-block">
+      <div class="table-name">lizo_rental_comp</div>
+      <p class="table-summary"><strong style="color: var(--blue);">Shared across all orgs.</strong> One row per <em>unit-type observation</em> at a comp property. "Forty 57's 1BR at 891 sf for $1,608" is one row.</p>
+    </div>
+    <div class="table-meta"><span>~22 fields</span><span>shared pool</span></div>
+    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+  </div>
+  <div class="table-body">
+    <div class="sources">
+      <strong>Excel sources:</strong> <code>Raw Rental Comps</code>, <code>Rental Comps</code> (curated subset), <code>Rent Comp Updates</code> (historical refresh data). The Excel has multiple rows per property — one per unit layout. Schema preserves this grain.
+    </div>
+    <table class="fields">
+      <thead><tr><th>Field</th><th>Type</th><th>Excel source</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td class="field-name">comp_id<span class="pk-badge">PK</span></td><td class="field-type">uuid</td><td class="field-source">—</td><td class="field-desc">No org_id — shared</td></tr>
+        <tr><td class="field-name">property_name</td><td class="field-type">text</td><td class="field-source">Property_Name</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">address</td><td class="field-type">text</td><td class="field-source">Address</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">city</td><td class="field-type">text</td><td class="field-source">City</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">state</td><td class="field-type">text</td><td class="field-source">State</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">zip_code</td><td class="field-type">text</td><td class="field-source">ZIP</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">latitude</td><td class="field-type">numeric</td><td class="field-source">Latitude</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">longitude</td><td class="field-type">numeric</td><td class="field-source">Longitude</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">completed_year</td><td class="field-type">integer</td><td class="field-source">Completed Year</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">total_property_units</td><td class="field-type">integer</td><td class="field-source">Unit Property Count</td><td class="field-desc">Total units at the property</td></tr>
+        <tr><td class="field-name">improvement_rating</td><td class="field-type">text</td><td class="field-source">Impr. Rating</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">location_rating</td><td class="field-type">text</td><td class="field-source">Loc. Rating</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">unit_type_detail</td><td class="field-type">text</td><td class="field-source">Unit Type Detail</td><td class="field-desc">e.g. "One Bedroom", "Two Bedroom/Two Bath", "One Bedroom/Den"</td></tr>
+        <tr><td class="field-name">bedrooms</td><td class="field-type">numeric</td><td class="field-source"># Bedrooms</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">bathrooms</td><td class="field-type">numeric</td><td class="field-source"># Baths</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">unit_type_count</td><td class="field-type">integer</td><td class="field-source">Unit Type Count</td><td class="field-desc">How many of this layout exist at the property</td></tr>
+        <tr><td class="field-name">unit_size_sqft</td><td class="field-type">numeric</td><td class="field-source">Unit Size</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">actual_rent</td><td class="field-type">numeric</td><td class="field-source">Actual Rent</td><td class="field-desc">Monthly rent for this layout</td></tr>
+        <tr><td class="field-name">rent_per_sqft</td><td class="field-type">numeric</td><td class="field-source">Actual Rent Per SqFt</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">data_source</td><td class="field-type">text</td><td class="field-source">tab label</td><td class="field-desc">"Yardi" / "CoStar" / "Apartments.com" / "Manual" / "User-contributed"</td></tr>
+        <tr><td class="field-name">contributed_by_org_id<span class="fk-badge">FK</span></td><td class="field-type">uuid (nullable)</td><td class="field-source">—</td><td class="field-desc">If user-contributed; policy decision pending on sharing</td></tr>
+        <tr><td class="field-name">as_of_date</td><td class="field-type">date</td><td class="field-source">Rent Comp Updates header</td><td class="field-desc">When this rent was observed</td></tr>
+        <tr><td class="field-name">created_at</td><td class="field-type">timestamp</td><td class="field-source">—</td><td class="field-desc"></td></tr>
+      </tbody>
+    </table>
+    <div class="scope-banner-shared" style="margin: 24px 0 0;">
+      <p><strong>Note:</strong> rent observations age. A row from Yardi 3/16/2026 is not the same observation as a fresh pull today. Either keep historical rows with <code style="font-family: 'JetBrains Mono', monospace; font-size: 12px; background: rgba(255,255,255,0.6); padding: 1px 6px; border-radius: 3px;">as_of_date</code> for time series, or update in place and lose history. Recommend keeping history — useful for trend analysis later.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 6. lizo_sales_comp (SHARED) ========== -->
+<div class="table-card" data-table="lizo_sales_comp">
+  <div class="table-header" onclick="toggleCard(this)">
+    <span class="table-tag tag-shared">Lizo-shared</span>
+    <div class="table-title-block">
+      <div class="table-name">lizo_sales_comp</div>
+      <p class="table-summary"><strong style="color: var(--blue);">Shared across all orgs.</strong> One row per sale transaction. Sales are property-level, not unit-level.</p>
+    </div>
+    <div class="table-meta"><span>~17 fields</span><span>shared pool</span></div>
+    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+  </div>
+  <div class="table-body">
+    <div class="sources">
+      <strong>Excel sources:</strong> <code>Inputs - Sales Comps</code>, <code>Raw Sales Comps</code>
+    </div>
+    <table class="fields">
+      <thead><tr><th>Field</th><th>Type</th><th>Excel source</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td class="field-name">sale_id<span class="pk-badge">PK</span></td><td class="field-type">uuid</td><td class="field-source">—</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">property_name</td><td class="field-type">text</td><td class="field-source">Property Name</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">address</td><td class="field-type">text</td><td class="field-source">Address</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">city, state, zip_code</td><td class="field-type">text</td><td class="field-source">derived</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">latitude</td><td class="field-type">numeric</td><td class="field-source">Latitude</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">longitude</td><td class="field-type">numeric</td><td class="field-source">Longitude</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">improvement_rating</td><td class="field-type">text</td><td class="field-source">Improvement Rating</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">location_rating</td><td class="field-type">text</td><td class="field-source">Loc Rating</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">total_units</td><td class="field-type">integer</td><td class="field-source">Tot Units</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">year_built</td><td class="field-type">integer</td><td class="field-source">Year Built</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">sale_date</td><td class="field-type">date</td><td class="field-source">Sale Date</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">total_price</td><td class="field-type">numeric</td><td class="field-source">Total Price</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">price_per_unit</td><td class="field-type">numeric</td><td class="field-source">Price/Unit</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">price_per_sf</td><td class="field-type">numeric</td><td class="field-source">Price/SF</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">sale_type</td><td class="field-type">text</td><td class="field-source">Sale Type</td><td class="field-desc">Conventional / distressed / portfolio</td></tr>
+        <tr><td class="field-name">cap_rate</td><td class="field-type">numeric (nullable)</td><td class="field-source">Cap Rate</td><td class="field-desc">If disclosed</td></tr>
+        <tr><td class="field-name">data_source</td><td class="field-type">text</td><td class="field-source">—</td><td class="field-desc">"CoStar" / "Yardi" / "Public records" / "User-contributed"</td></tr>
+        <tr><td class="field-name">contributed_by_org_id<span class="fk-badge">FK</span></td><td class="field-type">uuid (nullable)</td><td class="field-source">—</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">notes</td><td class="field-type">text</td><td class="field-source">Notes</td><td class="field-desc"></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ========== 7. reichard_deal_rental_comp (JOIN) ========== -->
+<div class="table-card" data-table="reichard_deal_rental_comp">
+  <div class="table-header" onclick="toggleCard(this)">
+    <span class="table-tag tag-join">Join</span>
+    <div class="table-title-block">
+      <div class="table-name">reichard_deal_rental_comp</div>
+      <p class="table-summary">Links a deal to specific rental comp observations from the shared pool. Stores Reichard's curation choices and overrides.</p>
+    </div>
+    <div class="table-meta"><span>~7 fields</span><span>~50 rows/deal</span></div>
+    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+  </div>
+  <div class="table-body">
+    <div class="sources">
+      <strong>Excel sources:</strong> <code>Inputs - Rental Comps</code> ("Rental Comp? Y" flag), <code>Rental Comps</code> (curated subset with deal-specific notes)
+    </div>
+    <table class="fields">
+      <thead><tr><th>Field</th><th>Type</th><th>Excel source</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td class="field-name">deal_rental_comp_id<span class="pk-badge">PK</span></td><td class="field-type">uuid</td><td class="field-source">—</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">deal_id<span class="fk-badge">FK</span></td><td class="field-type">uuid</td><td class="field-source">—</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">comp_id<span class="fk-badge">FK</span></td><td class="field-type">uuid</td><td class="field-source">—</td><td class="field-desc">→ lizo_rental_comp</td></tr>
+        <tr><td class="field-name">is_subject</td><td class="field-type">boolean</td><td class="field-source">Subject?</td><td class="field-desc">Is this the deal's own property</td></tr>
+        <tr><td class="field-name">is_selected</td><td class="field-type">boolean</td><td class="field-source">Rental Comp? (Y)</td><td class="field-desc">Used in current analysis</td></tr>
+        <tr><td class="field-name">distance_miles</td><td class="field-type">numeric</td><td class="field-source">Distance from Property</td><td class="field-desc">Computed from subject lat/lon</td></tr>
+        <tr><td class="field-name">analyst_rent_override</td><td class="field-type">numeric (nullable)</td><td class="field-source">—</td><td class="field-desc">If Reichard manually overrides the rent from the shared pool</td></tr>
+        <tr><td class="field-name">analyst_notes</td><td class="field-type">text</td><td class="field-source">Notes</td><td class="field-desc">e.g. "Best", deal-specific commentary</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ========== 8. reichard_deal_sales_comp (JOIN) ========== -->
+<div class="table-card" data-table="reichard_deal_sales_comp">
+  <div class="table-header" onclick="toggleCard(this)">
+    <span class="table-tag tag-join">Join</span>
+    <div class="table-title-block">
+      <div class="table-name">reichard_deal_sales_comp</div>
+      <p class="table-summary">Links a deal to specific sales comp transactions from the shared pool.</p>
+    </div>
+    <div class="table-meta"><span>~7 fields</span><span>~25 rows/deal</span></div>
+    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+  </div>
+  <div class="table-body">
+    <div class="sources">
+      <strong>Excel source:</strong> <code>Inputs - Sales Comps</code> ("Sale Comp? Y" flag)
+    </div>
+    <table class="fields">
+      <thead><tr><th>Field</th><th>Type</th><th>Excel source</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td class="field-name">deal_sales_comp_id<span class="pk-badge">PK</span></td><td class="field-type">uuid</td><td class="field-source">—</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">deal_id<span class="fk-badge">FK</span></td><td class="field-type">uuid</td><td class="field-source">—</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">sale_id<span class="fk-badge">FK</span></td><td class="field-type">uuid</td><td class="field-source">—</td><td class="field-desc">→ lizo_sales_comp</td></tr>
+        <tr><td class="field-name">is_subject</td><td class="field-type">boolean</td><td class="field-source">Subject?</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">is_selected</td><td class="field-type">boolean</td><td class="field-source">Sale Comp? (Y)</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">distance_miles</td><td class="field-type">numeric</td><td class="field-source">Distance from Property</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">analyst_notes</td><td class="field-type">text</td><td class="field-source">Notes</td><td class="field-desc"></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ========== 9. reichard_market_snapshot (NEW) ========== -->
+<div class="table-card" data-table="reichard_market_snapshot">
+  <div class="table-header" onclick="toggleCard(this)">
+    <span class="table-tag tag-structured">Structured</span>
+    <div class="table-title-block">
+      <div class="table-name">reichard_market_snapshot</div>
+      <p class="table-summary"><strong>New in v0.2.</strong> Audit snapshot of third-party market data (Greenstreet, Yardi, CoStar) at the time of underwriting. Not lizo's view — Reichard's view.</p>
+    </div>
+    <div class="table-meta"><span>~7 fields</span><span>~80 rows/deal</span></div>
+    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+  </div>
+  <div class="table-body">
+    <div class="sources">
+      <strong>Excel sources:</strong> <code>Inputs - Demographics</code> — Greenstreet Market Rankings block, Yardi Submarket Forecast Data, CoStar Submarket Forecast Data
+    </div>
+    <table class="fields">
+      <thead><tr><th>Field</th><th>Type</th><th>Excel source</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td class="field-name">snapshot_id<span class="pk-badge">PK</span></td><td class="field-type">uuid</td><td class="field-source">—</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">deal_id<span class="fk-badge">FK</span></td><td class="field-type">uuid</td><td class="field-source">—</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">data_source</td><td class="field-type">enum</td><td class="field-source">block label</td><td class="field-desc">greenstreet / yardi / costar</td></tr>
+        <tr><td class="field-name">metric_name</td><td class="field-type">text</td><td class="field-source">row label</td><td class="field-desc">e.g. "Market Grade", "Nominal Cap Rate", "5-Yr Rev Growth", "YOY Job Growth", "Asset Value", "Vacancy Rate", "Avg Rental Rate", "Rent Growth YoY"</td></tr>
+        <tr><td class="field-name">year</td><td class="field-type">integer (nullable)</td><td class="field-source">column header</td><td class="field-desc">For time-series like Yardi forecast 2026-2035 or CoStar historical 2010-2031</td></tr>
+        <tr><td class="field-name">value_num</td><td class="field-type">numeric (nullable)</td><td class="field-source">cell</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">value_text</td><td class="field-type">text (nullable)</td><td class="field-source">cell</td><td class="field-desc">For text grades like "B"</td></tr>
+        <tr><td class="field-name">pulled_at</td><td class="field-type">timestamp</td><td class="field-source">—</td><td class="field-desc">When the snapshot was captured</td></tr>
+      </tbody>
+    </table>
+    <div class="scope-banner" style="margin-top: 24px;">
+      <p><strong>Why this exists:</strong> When Reichard says "we underwrote 2.0% rent growth based on Yardi's 2027 forecast," that's auditable history. Lizo's current forecast may differ — but it shouldn't erase what they actually saw. Enables "their assumption vs. lizo's view" comparisons later.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 10. reichard_debt_tranche ========== -->
+<div class="table-card" data-table="reichard_debt_tranche">
+  <div class="table-header" onclick="toggleCard(this)">
+    <span class="table-tag tag-structured">Structured</span>
+    <div class="table-title-block">
+      <div class="table-name">reichard_debt_tranche</div>
+      <p class="table-summary">One row per loan in the capital stack. Handles 1st mortgage, 2nd mortgage, and refinance uniformly.</p>
+    </div>
+    <div class="table-meta"><span>~25 fields</span><span>1-3 rows/deal</span></div>
+    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+  </div>
+  <div class="table-body">
+    <div class="sources">
+      <strong>Excel sources:</strong> <code>Inputs - Debt 1st Mortgage</code>, <code>Inputs - Debt 2nd Mortgage</code>, <code>Inputs - Debt Refinance</code>. The computed monthly P&amp;I schedule on the <code>Mortgage</code> tab is <em>not</em> stored — it's a derived output. See "Decisions on outputs" section below.
+    </div>
+    <table class="fields">
+      <thead><tr><th>Field</th><th>Type</th><th>Excel source</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td class="field-name">tranche_id<span class="pk-badge">PK</span></td><td class="field-type">uuid</td><td class="field-source">—</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">deal_id<span class="fk-badge">FK</span></td><td class="field-type">uuid</td><td class="field-source">—</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">tranche_type</td><td class="field-type">enum</td><td class="field-source">tab</td><td class="field-desc">first_mortgage / second_mortgage / refinance</td></tr>
+        <tr><td class="field-name">loan_type</td><td class="field-type">text</td><td class="field-source">Loan Type</td><td class="field-desc">"Agency (Stabilized)", etc.</td></tr>
+        <tr><td class="field-name">debt_provider</td><td class="field-type">text</td><td class="field-source">Debt Provider</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">rate_type</td><td class="field-type">text</td><td class="field-source">Rate Type</td><td class="field-desc">Fixed / Adjustable</td></tr>
+        <tr><td class="field-name">funding_month</td><td class="field-type">integer</td><td class="field-source">Funding Month</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">term_months</td><td class="field-type">integer</td><td class="field-source">Term (Months)</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">max_ltc</td><td class="field-type">numeric</td><td class="field-source">Max LTC</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">max_ltv</td><td class="field-type">numeric</td><td class="field-source">Max LTV</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">dscr_requirement</td><td class="field-type">numeric</td><td class="field-source">DSCR</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">principal_override</td><td class="field-type">numeric</td><td class="field-source">Override Amount</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">principal_calculated</td><td class="field-type">numeric</td><td class="field-source">Principal</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">index_rate_at_funding</td><td class="field-type">numeric</td><td class="field-source">Index Rate at Funding</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">spread</td><td class="field-type">numeric</td><td class="field-source">Spread</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">all_in_rate</td><td class="field-type">numeric</td><td class="field-source">All-In Rate</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">interest_calc_method</td><td class="field-type">text</td><td class="field-source">Interest Calc</td><td class="field-desc">Actual/360 or 30/360</td></tr>
+        <tr><td class="field-name">io_period_months</td><td class="field-type">integer</td><td class="field-source">IO Period (Months)</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">amort_months</td><td class="field-type">integer</td><td class="field-source">Amort (Months)</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">funds_capex</td><td class="field-type">boolean</td><td class="field-source">Fund Cap-Ex</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">capex_draw_start_month</td><td class="field-type">integer</td><td class="field-source">Start of Draw</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">capex_draw_period_months</td><td class="field-type">integer</td><td class="field-source">Draw Period</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">performance_reserve</td><td class="field-type">numeric</td><td class="field-source">Performance Reserve (P&amp;I)</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">performance_reserve_return_year</td><td class="field-type">integer</td><td class="field-source">Performance Reserve Returned Year</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">refinance_first_mortgage</td><td class="field-type">boolean</td><td class="field-source">Refinance First Mortgage</td><td class="field-desc">Refi tranche only</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ========== 11. reichard_debt_rate_schedule ========== -->
+<div class="table-card" data-table="reichard_debt_rate_schedule">
+  <div class="table-header" onclick="toggleCard(this)">
+    <span class="table-tag tag-structured">Structured</span>
+    <div class="table-title-block">
+      <div class="table-name">reichard_debt_rate_schedule</div>
+      <p class="table-summary">Monthly forward index rate curve. Input to rate calculations — not the resulting payment schedule.</p>
+    </div>
+    <div class="table-meta"><span>~6 fields</span><span>~120 rows/deal</span></div>
+    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+  </div>
+  <div class="table-body">
+    <div class="sources">
+      <strong>Excel source:</strong> <code>Inputs - Debt Rates</code>
+    </div>
+    <table class="fields">
+      <thead><tr><th>Field</th><th>Type</th><th>Excel source</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td class="field-name">rate_schedule_id<span class="pk-badge">PK</span></td><td class="field-type">uuid</td><td class="field-source">—</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">tranche_id<span class="fk-badge">FK</span></td><td class="field-type">uuid</td><td class="field-source">—</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">month_number</td><td class="field-type">integer</td><td class="field-source">Month</td><td class="field-desc">1-120</td></tr>
+        <tr><td class="field-name">calendar_date</td><td class="field-type">date</td><td class="field-source">Date</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">index_rate</td><td class="field-type">numeric</td><td class="field-source">Index Rate</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">capex_draw_amount</td><td class="field-type">numeric</td><td class="field-source">CapEx Draw</td><td class="field-desc"></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ========== 12. reichard_tax_parcel ========== -->
+<div class="table-card" data-table="reichard_tax_parcel">
+  <div class="table-header" onclick="toggleCard(this)">
+    <span class="table-tag tag-structured">Structured</span>
+    <div class="table-title-block">
+      <div class="table-name">reichard_tax_parcel</div>
+      <p class="table-summary">One row per property tax parcel. Multi-parcel deals are common.</p>
+    </div>
+    <div class="table-meta"><span>~12 fields</span><span>1-10 rows/deal</span></div>
+    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+  </div>
+  <div class="table-body">
+    <div class="sources">
+      <strong>Excel source:</strong> <code>Inputs - Property Tax</code> (parcel grid)
+    </div>
+    <table class="fields">
+      <thead><tr><th>Field</th><th>Type</th><th>Excel source</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td class="field-name">parcel_id<span class="pk-badge">PK</span></td><td class="field-type">uuid</td><td class="field-source">—</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">deal_id<span class="fk-badge">FK</span></td><td class="field-type">uuid</td><td class="field-source">—</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">parcel_number</td><td class="field-type">text</td><td class="field-source">Parcel</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">current_assessment</td><td class="field-type">numeric</td><td class="field-source">Current assessment</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">assessment_ratio</td><td class="field-type">numeric</td><td class="field-source">Assessment Ratio</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">tax_rate</td><td class="field-type">numeric</td><td class="field-source">Tax Rate</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">current_tax</td><td class="field-type">numeric</td><td class="field-source">Current Tax</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">new_tax_calculated</td><td class="field-type">numeric</td><td class="field-source">New tax</td><td class="field-desc">Reassessed at purchase price</td></tr>
+        <tr><td class="field-name">manually_entered_tax</td><td class="field-type">numeric</td><td class="field-source">Manually Entered Tax</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">tax_to_use</td><td class="field-type">enum</td><td class="field-source">Tax to use</td><td class="field-desc">"Calculated" or "Manual"</td></tr>
+        <tr><td class="field-name">tax_for_model</td><td class="field-type">numeric</td><td class="field-source">Tax for Model</td><td class="field-desc">Final value used downstream</td></tr>
+        <tr><td class="field-name">parcel_jurisdiction</td><td class="field-type">text</td><td class="field-source">below grid</td><td class="field-desc">e.g. "Fayette County KY"</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ========== 13. reichard_payroll_position ========== -->
+<div class="table-card" data-table="reichard_payroll_position">
+  <div class="table-header" onclick="toggleCard(this)">
+    <span class="table-tag tag-structured">Structured</span>
+    <div class="table-title-block">
+      <div class="table-name">reichard_payroll_position</div>
+      <p class="table-summary">One row per onsite role with comp components (manager, leasing, maintenance, etc.).</p>
+    </div>
+    <div class="table-meta"><span>~10 fields</span><span>5-15 rows/deal</span></div>
+    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+  </div>
+  <div class="table-body">
+    <div class="sources">
+      <strong>Excel source:</strong> <code>Inputs - Payroll</code>
+    </div>
+    <table class="fields">
+      <thead><tr><th>Field</th><th>Type</th><th>Excel source</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td class="field-name">position_id<span class="pk-badge">PK</span></td><td class="field-type">uuid</td><td class="field-source">—</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">deal_id<span class="fk-badge">FK</span></td><td class="field-type">uuid</td><td class="field-source">—</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">position_name</td><td class="field-type">text</td><td class="field-source">Position</td><td class="field-desc">Manager, Assistant, Leasing, Maintenance Supervisor, etc.</td></tr>
+        <tr><td class="field-name">hourly_rate</td><td class="field-type">numeric</td><td class="field-source">Hourly</td><td class="field-desc">Nullable for salaried</td></tr>
+        <tr><td class="field-name">weekly_hours</td><td class="field-type">numeric</td><td class="field-source">Weekly Hrs</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">annual_base</td><td class="field-type">numeric</td><td class="field-source">Annual</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">bonus_amount</td><td class="field-type">numeric</td><td class="field-source">Bonus</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">benefits_amount</td><td class="field-type">numeric</td><td class="field-source">Benefits</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">admin_wc_amount</td><td class="field-type">numeric</td><td class="field-source">Admin/WC/etc</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">total_comp</td><td class="field-type">numeric</td><td class="field-source">Total</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">headcount</td><td class="field-type">numeric</td><td class="field-source">last column</td><td class="field-desc"></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ========== 14. reichard_capex_plan ========== -->
+<div class="table-card" data-table="reichard_capex_plan">
+  <div class="table-header" onclick="toggleCard(this)">
+    <span class="table-tag tag-structured">Structured</span>
+    <div class="table-title-block">
+      <div class="table-name">reichard_capex_plan</div>
+      <p class="table-summary">Per-floor-plan renovation plan: units to rehab, tier, rent premium. Plus related sub-tables for line items.</p>
+    </div>
+    <div class="table-meta"><span>~12 fields</span><span>~20 rows/deal</span></div>
+    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+  </div>
+  <div class="table-body">
+    <div class="sources">
+      <strong>Excel sources:</strong> <code>Inputs - CapEx Studio</code>, <code>Inputs - CapEx 1 Bedroom</code>, <code>Inputs - CapEx 2 Bedroom</code>, <code>Inputs - CapEx 3 Bedroom</code> — collapsed via <code>bedroom_type</code> column
+    </div>
+    <table class="fields">
+      <thead><tr><th>Field</th><th>Type</th><th>Excel source</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td class="field-name">capex_plan_id<span class="pk-badge">PK</span></td><td class="field-type">uuid</td><td class="field-source">—</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">deal_id<span class="fk-badge">FK</span></td><td class="field-type">uuid</td><td class="field-source">—</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">bedroom_type</td><td class="field-type">enum</td><td class="field-source">tab</td><td class="field-desc">studio / one_bed / two_bed / three_bed</td></tr>
+        <tr><td class="field-name">floor_plan_code</td><td class="field-type">text</td><td class="field-source">Floor Plan</td><td class="field-desc">Joins to unit_mix</td></tr>
+        <tr><td class="field-name">fp_type</td><td class="field-type">text</td><td class="field-source">Type</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">total_units</td><td class="field-type">integer</td><td class="field-source">Units</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">units_to_rehab</td><td class="field-type">integer</td><td class="field-source">Units To Rehab</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">rent_premium_tier_1</td><td class="field-type">numeric</td><td class="field-source">Rent Premium Tier 1</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">rent_premium_tier_2</td><td class="field-type">numeric</td><td class="field-source">Rent Premium Tier 2</td><td class="field-desc"></td></tr>
+        <tr><td class="field-name">rent_premium_tier_3</td><td class="field-type">numeric</td><td class="field-source">Rent Premium Tier 3</td><td class="field-desc"></td></tr>
+      </tbody>
+    </table>
+    <div class="sources" style="margin-top: 24px;">
+      <strong>Related sub-tables:</strong>
+      <br><code>reichard_capex_lineitem</code> — kitchen/bath rehab item costs from <code>Inputs - CapEx Interior</code>
+      <br><code>reichard_capex_common_area</code> — common area capex from <code>Inputs - CapEx Common Area</code>
+    </div>
+  </div>
+</div>
+
+<h2>Decisions on outputs</h2>
+<p class="section-desc">The principle: <strong>store inputs always, store outputs only if Reichard needs to see Reichard's exact numbers in lizo.</strong></p>
+
+<div class="scope-block" style="margin-bottom: 16px;">
+  <table class="fields">
+    <thead><tr><th>Output</th><th>Recommendation</th><th>Reasoning</th></tr></thead>
+    <tbody>
+      <tr><td class="field-name">Monthly P&amp;I schedule</td><td class="field-desc"><strong>Defer.</strong> Don't store in v1.</td><td class="field-desc">Computable from tranche + rate schedule. Add later as <code>reichard_debt_amort_schedule</code> if Reichard wants to display their exact monthly numbers (to avoid recompute discrepancies).</td></tr>
+      <tr><td class="field-name">Cash Flow Monthly (60 months)</td><td class="field-desc"><strong>Defer.</strong></td><td class="field-desc">Recomputable from assumptions. Same logic as above.</td></tr>
+      <tr><td class="field-name">P&amp;L Detail ($) and (% AGPR)</td><td class="field-desc"><strong>Defer.</strong></td><td class="field-desc">Annual rollup. Recomputable.</td></tr>
+      <tr><td class="field-name">Sensitivities</td><td class="field-desc"><strong>Skip permanently.</strong></td><td class="field-desc">Grid of scenarios — pure compute, never store.</td></tr>
+      <tr><td class="field-name">Waterfall - GP LP / Monthly</td><td class="field-desc"><strong>Defer to v2.</strong></td><td class="field-desc">Distribution mechanics. Useful but lower priority than core underwriting.</td></tr>
+      <tr><td class="field-name">Dashboard headline metrics (IRR, NOI, exit value)</td><td class="field-desc"><strong>Decide with Reichard.</strong></td><td class="field-desc">If they want lizo to display "your IRR" matching their Excel exactly → ingest as <code>reichard_output</code> snapshot. If they're OK with lizo recomputing → don't store.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>What we're not storing — and why</h2>
+<p class="section-desc">These Excel tabs were intentionally left out.</p>
+
+<div class="scope-block">
+  <table class="fields">
+    <thead><tr><th>Excel tab</th><th>Why skip</th></tr></thead>
+    <tbody>
+      <tr><td class="field-name">Change Log</td><td class="field-desc">Reichard's internal process artifact. Lizo has its own version history via <code>parent_deal_id</code>.</td></tr>
+      <tr><td class="field-name">Bookmarks / nav columns</td><td class="field-desc">UI scaffolding, not data.</td></tr>
+      <tr><td class="field-name">ClikAI tabs (FPSummary, RentRollOview, etc.)</td><td class="field-desc">Raw extraction layer used to populate the model. We capture the populated values, not intermediate extraction state.</td></tr>
+      <tr><td class="field-name">Rent Comp Map</td><td class="field-desc">Visualization, not data. Lat/lon already captured.</td></tr>
+      <tr><td class="field-name">UTIL - Data Source Names</td><td class="field-desc">Excel-internal reference list.</td></tr>
+      <tr><td class="field-name">Raw Sales Comps (pre-curation pool)</td><td class="field-desc">If we go with the lizo-shared comp model, the "raw pool" IS lizo_sales_comp. No need for a separate Reichard-specific raw layer.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Open questions for Reichard</h2>
+
+<div class="scope-block">
+  <ol style="margin: 0; padding-left: 22px; color: var(--ink-soft); line-height: 1.8;">
+    <li style="margin-bottom: 14px;"><strong style="color: var(--ink);">Do they want their computed Dashboard numbers stored, or is lizo's recompute fine?</strong> Determines whether <code>reichard_output</code> exists.</li>
+    <li style="margin-bottom: 14px;"><strong style="color: var(--ink);">User-contributed comps — share or keep private?</strong> Schema supports both via <code>contributed_by_org_id</code>. Business decision.</li>
+    <li style="margin-bottom: 14px;"><strong style="color: var(--ink);">Do they want history on rental comp observations, or update in place?</strong> History is recommended — enables trend analysis later.</li>
+    <li style="margin-bottom: 14px;"><strong style="color: var(--ink);">Versioning — append-only confirmed?</strong> New version row, never overwrite. Need sign-off.</li>
+    <li><strong style="color: var(--ink);">Spot-check 2-3 other deals before final schema lock</strong> to confirm template stability.</li>
+  </ol>
+</div>
+
+<footer>
+  <p>Generated from The_Henry_at_Fritz_Farm__4-15-26__5yr_Agency_Model.xlsb</p>
+  <p>v0.2 · proposal for review with Reichard · lizo.ai</p>
+</footer>
+
+</div>
+
+<script>
+function toggleCard(headerEl) {
+  headerEl.parentElement.classList.toggle('open');
+}
+document.getElementById('expand-all').addEventListener('click', () => {
+  document.querySelectorAll('.table-card').forEach(c => c.classList.add('open'));
+});
+document.getElementById('collapse-all').addEventListener('click', () => {
+  document.querySelectorAll('.table-card').forEach(c => c.classList.remove('open'));
+});
+document.getElementById('search').addEventListener('input', (e) => {
+  const q = e.target.value.toLowerCase().trim();
+  document.querySelectorAll('.table-card').forEach(card => {
+    if (!q) { card.classList.remove('hidden'); return; }
+    const text = card.textContent.toLowerCase();
+    if (text.includes(q)) { card.classList.remove('hidden'); card.classList.add('open'); }
+    else { card.classList.add('hidden'); }
+  });
+});
+</script>
+</body>
+</html>
